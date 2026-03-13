@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coursera Quiz Helper</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      width: 380px;
+      background-color: #f8fafc;
+      color: #1e293b;
+      margin: 0;
+    }
+    .container {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      text-align: center;
+    }
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+    }
+    header p {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    /* API Key Section */
+    .api-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: white;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .api-section label {
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .settings-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .api-row {
+      display: flex;
+      gap: 8px;
+    }
+    #provider,
+    #apiKey,
+    #modelSelect {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      background: #f8fafc;
+    }
+    #provider:focus,
+    #apiKey:focus,
+    #modelSelect:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
+    }
+    #saveKey {
+      background: #374151;
+      color: white;
+      font-weight: 500;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    #saveKey:hover { background: #1f2937; }
+    #saveKey.saved { background: #16a34a; }
+    #refreshModels {
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 600;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    #refreshModels:hover { background: #cbd5e1; }
+    #refreshModels:disabled {
+      background: #e2e8f0;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+    .api-hint {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      margin: 0;
+    }
+    .api-hint.hidden,
+    .field-group.hidden {
+      display: none;
+    }
+
+    /* Get Answers Button */
+    #getAnswers {
+      width: 100%;
+      background: #2563eb;
+      color: white;
+      font-weight: 600;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #getAnswers:hover { background: #1d4ed8; }
+    #getAnswers:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* Status */
+    #status {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #64748b;
+      min-height: 18px;
+    }
+    #status.error { color: #dc2626; }
+    #status.success { color: #16a34a; }
+
+    /* Results Area */
+    #results {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .question-card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .q-header {
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #3b82f6;
+      margin-bottom: 4px;
+    }
+    .q-text {
+      font-size: 0.85rem;
+      color: #1e293b;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .q-options {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 8px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .q-options li {
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .q-options li.correct {
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 600;
+      border: 1px solid #86efac;
+    }
+    .answer-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      color: #1e40af;
+      line-height: 1.4;
+    }
+    .answer-box strong {
+      display: block;
+      margin-bottom: 2px;
+      color: #1e3a8a;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #94a3b8;
+      padding-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Coursera Quiz Helper</h1>
+      <p>Read quiz questions &amp; get answers</p>
+    </header>
+
+    <div class="api-section">
+      <div class="settings-grid">
+        <div class="field-group">
+          <label for="provider">Provider</label>
+          <select id="provider">
+            <option value="groq">Groq</option>
+            <option value="openrouter">OpenRouter</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="apiKey" id="apiKeyLabel">Groq API Key</label>
+          <div class="api-row">
+            <input type="password" id="apiKey" placeholder="Enter your Groq API key">
+            <button id="saveKey">Save</button>
+          </div>
+          <p class="api-hint" id="apiHint">Free at groq.com. Key is stored locally.</p>
+        </div>
+
+        <div class="field-group hidden" id="modelGroup">
+          <label for="modelSelect">OpenRouter Model</label>
+          <div class="api-row">
+            <select id="modelSelect">
+              <option value="">Select an OpenRouter model</option>
+            </select>
+            <button id="refreshModels" type="button">Refresh</button>
+          </div>
+          <p class="api-hint" id="modelHint">Load models from OpenRouter, then choose the one you want to use.</p>
+        </div>
+      </div>
+    </div>
+
+    <button id="getAnswers">Get Answers</button>
+    <div id="status"></div>
+    <div id="results"></div>
+
+    <footer>
+      <p>&copy; 2025 Coursera Quiz Helper</p>
+    </footer>
+  </div>
+  <script src="popup.js" defer></script>
+</body>
+</html>

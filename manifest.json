@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Coursera Quiz Helper",
+  "version": "1.0",
+  "description": "Read Coursera quiz questions and get answers displayed in the extension popup.",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "128": "images/128.png",
+    "16": "images/16.png",
+    "48": "images/48.png",
+    "32": "images/32.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "run_at": "document_end",
+      "matches": ["*://*.coursera.org/*"],
+      "js": ["content.js"]
+    }
+  ],
+  "host_permissions": [
+    "*://*.coursera.org/*",
+    "https://api.groq.com/*",
+    "https://openrouter.ai/*"
+  ]
+}
